@@ -1,13 +1,11 @@
-import type { InferSelectModel } from "drizzle-orm";
-import {
-  integer,
-  sqliteTable,
-  text,
-} from "drizzle-orm/sqlite-core";
+import { type InferSelectModel } from "drizzle-orm";
+import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { randomUUID } from "crypto"; // <--- ESTO FALTABA
 
 // Simplified schema for local development without authentication
 export const chat = sqliteTable("chat", {
-  id: text("id").notNull().primaryKey(),
+  // AGREGADO: .$defaultFn(...) para que genere el ID automáticamente
+  id: text("id").notNull().primaryKey().$defaultFn(() => randomUUID()),
   createdAt: integer("created_at", { mode: "timestamp" }).notNull().$defaultFn(() => new Date()),
   title: text("title").notNull(),
   visibility: text("visibility").default("private"),
@@ -17,13 +15,14 @@ export const chat = sqliteTable("chat", {
 export type Chat = InferSelectModel<typeof chat>;
 
 export const message = sqliteTable("message", {
-  id: text("id").notNull().primaryKey(),
+  // AGREGADO: .$defaultFn(...)
+  id: text("id").notNull().primaryKey().$defaultFn(() => randomUUID()),
   chatId: text("chat_id")
     .notNull()
     .references(() => chat.id),
   role: text("role").notNull(),
-  content: text("content").notNull().default(""), // Legacy - for backward compatibility
-  parts: text("parts"), // JSON string for AI SDK message parts
+  content: text("content").notNull().default(""), 
+  parts: text("parts"), 
   createdAt: integer("created_at", { mode: "timestamp" }).notNull().$defaultFn(() => new Date()),
 });
 
@@ -37,13 +36,12 @@ export const chatPdf = sqliteTable("chat_pdf", {
 });
 
 export type ChatPdf = InferSelectModel<typeof chatPdf>;
-
 export type Message = InferSelectModel<typeof message>;
-export type DBMessage = Message & { parts: any }; // parts is JSON parsed
+export type DBMessage = Message & { parts: any }; 
 
 // Stub tables for compatibility with Vercel AI chatbot queries
 export const user = sqliteTable("user", {
-  id: text("id").notNull().primaryKey().$defaultFn(() => crypto.randomUUID()),
+  id: text("id").notNull().primaryKey().$defaultFn(() => randomUUID()),
   email: text("email").notNull(),
   password: text("password"),
   createdAt: integer("created_at", { mode: "timestamp" }).notNull().$defaultFn(() => new Date()),
@@ -52,7 +50,7 @@ export const user = sqliteTable("user", {
 export type User = InferSelectModel<typeof user>;
 
 export const document = sqliteTable("document", {
-  id: text("id").notNull().primaryKey().$defaultFn(() => crypto.randomUUID()),
+  id: text("id").notNull().primaryKey().$defaultFn(() => randomUUID()),
   title: text("title").notNull(),
   content: text("content"),
   kind: text("kind"),
@@ -65,7 +63,7 @@ export const document = sqliteTable("document", {
 export type Document = InferSelectModel<typeof document>;
 
 export const suggestion = sqliteTable("suggestion", {
-  id: text("id").notNull().primaryKey().$defaultFn(() => crypto.randomUUID()),
+  id: text("id").notNull().primaryKey().$defaultFn(() => randomUUID()),
   documentId: text("document_id")
     .notNull()
     .references(() => document.id),
@@ -90,7 +88,7 @@ export const vote = sqliteTable("vote", {
 export type Vote = InferSelectModel<typeof vote>;
 
 export const stream = sqliteTable("stream", {
-  id: text("id").notNull().primaryKey().$defaultFn(() => crypto.randomUUID()),
+  id: text("id").notNull().primaryKey().$defaultFn(() => randomUUID()),
   chatId: text("chat_id")
     .notNull()
     .references(() => chat.id),
